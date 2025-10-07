@@ -1,0 +1,305 @@
+import { useEffect, useState } from "react";
+import api from "../api";
+
+export default             
+            <div className="cliente-actions">
+              <button
+                onClick={() => {
+                  setSelectedCliente(cliente);
+                  setFormData(cliente);
+                  setEditModal(true);
+                }}
+                className="btn-editar"
+              >
+                ✏️ Editar
+              </button>
+              <button
+                onClick={() => toggleAtivo(cliente)}
+                className="btn-toggle"
+              >
+                🔄 Alterar estado
+              </button>
+            </div>
+          </div>{
+  const [clientes, setClientes] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [formData, setFormData] = useState({
+    nome: "",
+    cpf: "",
+    telefone: "",
+    ativo: true,
+    foto: ""
+  });
+  const [selectedCliente, setSelectedCliente] = useState(null);
+
+  useEffect(() => {
+    fetchClientes();
+  }, []);
+
+  const fetchClientes = async () => {
+    const res = await api.get("/clientes");
+    setClientes(res.data);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData({
+      ...formData,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleSubmit = async () => {
+    await api.post("/clientes", formData);
+    setShowModal(false);
+    setFormData({ nome: "", cpf: "", telefone: "", ativo: true, foto: "" });
+    fetchClientes();
+  };
+
+  const handleUpdate = async () => {
+    await api.put(`/clientes/${selectedCliente.id}`, formData);
+    setEditModal(false);
+    setFormData({ nome: "", cpf: "", telefone: "", ativo: true, foto: "" });
+    fetchClientes();
+  };
+
+  const toggleAtivo = async (cliente) => {
+    await api.put(`/clientes/${cliente.id}`, { ...cliente, ativo: !cliente.ativo });
+    fetchClientes();
+  };
+
+  return (
+    <div className="clientes-container">
+      <div className="clientes-header">
+        <span className="clientes-icon">👥</span>
+        <span className="clientes-title">Clientes</span>
+      </div>
+      
+      <div className="clientes-actions">
+        <button
+          onClick={() => setShowModal(true)}
+          className="btn-novo-cliente"
+        >
+          ➕ Novo Cliente
+        </button>
+      </div>
+
+      {/* Lista de clientes */}
+      <div className="clientes-grid">
+        {clientes.map((cliente, index) => (
+          <div key={cliente.id} className="cliente-card">
+            <div className="cliente-info">
+              <img
+                src={cliente.foto || "https://via.placeholder.com/60"}
+                alt="foto"
+                className="cliente-avatar"
+              />
+              <div className="cliente-dados">
+                <h2 className="cliente-nome">{cliente.nome}</h2>
+                <p className="cliente-cpf">CPF: {cliente.cpf}</p>
+                <p className="cliente-telefone">Telefone: {cliente.telefone}</p>
+              </div>
+            </div>
+            
+            <div className="cliente-status">
+              <span className={`status-badge ${cliente.ativo ? 'ativo' : 'inativo'}`}>
+                {cliente.ativo ? "Ativo" : "Inativo"}
+              </span>
+            </div>
+              
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setSelectedCliente(cliente);
+                    setFormData(cliente);
+                    setEditModal(true);
+                  }}
+                  className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold transition"
+                >
+                  ✏️ Editar
+                </button>
+                <button
+                  onClick={() => toggleAtivo(cliente)}
+                  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm font-semibold transition"
+                >
+                  �️ Alterar estado
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {clientes.length === 0 && (
+        <div className="glass-container p-12 text-center">
+          <div className="text-6xl mb-4">👥</div>
+          <h3 className="text-xl font-bold text-white mb-2">Nenhum cliente encontrado</h3>
+          <p className="text-white/80 mb-6">Comece adicionando seu primeiro cliente!</p>
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn-primary"
+          >
+            ➕ Adicionar Cliente
+          </button>
+        </div>
+      )}
+
+      {/* Modal Novo Cliente */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center gap-3 mb-6">
+              <span className="text-3xl">👤</span>
+              <h2 className="text-xl font-bold text-gray-800">Novo Cliente</h2>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                <input
+                  name="nome"
+                  placeholder="Digite o nome completo"
+                  value={formData.nome}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">CPF</label>
+                <input
+                  name="cpf"
+                  placeholder="000.000.000-00"
+                  value={formData.cpf}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                <input
+                  name="telefone"
+                  placeholder="(00) 00000-0000"
+                  value={formData.telefone}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">URL da Foto</label>
+                <input
+                  name="foto"
+                  placeholder="https://exemplo.com/foto.jpg"
+                  value={formData.foto}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition">
+                <input
+                  type="checkbox"
+                  name="ativo"
+                  checked={formData.ativo}
+                  onChange={handleInputChange}
+                  className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+                />
+                <span className="font-medium text-gray-700">Cliente Ativo</span>
+              </label>
+            </div>
+            
+            <div className="flex gap-3 mt-8">
+              <button onClick={handleSubmit} className="btn-primary flex-1">
+                💾 Salvar Cliente
+              </button>
+              <button onClick={() => setShowModal(false)} className="btn-secondary">
+                ❌ Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Editar Cliente */}
+      {editModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center gap-3 mb-6">
+              <span className="text-3xl">✏️</span>
+              <h2 className="text-xl font-bold text-gray-800">Editar Cliente</h2>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                <input
+                  name="nome"
+                  placeholder="Digite o nome completo"
+                  value={formData.nome}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">CPF</label>
+                <input
+                  name="cpf"
+                  placeholder="000.000.000-00"
+                  value={formData.cpf}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                <input
+                  name="telefone"
+                  placeholder="(00) 00000-0000"
+                  value={formData.telefone}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">URL da Foto</label>
+                <input
+                  name="foto"
+                  placeholder="https://exemplo.com/foto.jpg"
+                  value={formData.foto}
+                  onChange={handleInputChange}
+                  className="input"
+                />
+              </div>
+              
+              <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition">
+                <input
+                  type="checkbox"
+                  name="ativo"
+                  checked={formData.ativo}
+                  onChange={handleInputChange}
+                  className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+                />
+                <span className="font-medium text-gray-700">Cliente Ativo</span>
+              </label>
+            </div>
+            
+            <div className="flex gap-3 mt-8">
+              <button onClick={handleUpdate} className="btn-primary flex-1">
+                ✅ Atualizar Cliente
+              </button>
+              <button onClick={() => setEditModal(false)} className="btn-secondary">
+                ❌ Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

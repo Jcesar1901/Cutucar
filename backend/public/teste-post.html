@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste POST Direto</title>
+</head>
+<body>
+    <h2>Teste de Criação de Cliente</h2>
+    <button onclick="testarPOST()">Testar POST</button>
+    <div id="resultado"></div>
+
+    <script>
+        async function testarPOST() {
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = 'Enviando...';
+            
+            const dadosTeste = {
+                nome: 'Teste Console',
+                cpf: '999.888.777-66',
+                telefone: '(11) 99999-8888',
+                ativo: true,
+                foto: 'https://via.placeholder.com/150'
+            };
+            
+            console.log('Enviando dados:', dadosTeste);
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/clientes.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(dadosTeste)
+                });
+                
+                console.log('Status:', response.status);
+                console.log('Headers:', [...response.headers.entries()]);
+                
+                const data = await response.json();
+                console.log('Resposta:', data);
+                
+                if (response.ok) {
+                    resultado.innerHTML = `
+                        <h3>✅ Sucesso!</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultado.innerHTML = `
+                        <h3>❌ Erro ${response.status}</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Erro:', error);
+                resultado.innerHTML = `
+                    <h3>❌ Erro de Rede</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

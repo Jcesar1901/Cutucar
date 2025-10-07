@@ -1,0 +1,72 @@
+[
+    {
+        "id": 1,
+        "nome": "João Silva Santos",
+        "cpf": "123.456.789-01",
+        "telefone": "(11) 99999-1234",
+        "ativo": true,
+        "foto": "https:\/\/images.unsplash.com\/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+        "created_at": "2025-10-06 08:00:00",
+        "updated_at": "2025-10-06 08:00:00"
+    },
+    {
+        "id": 2,
+        "nome": "Maria Oliveira Costa",
+        "cpf": "987.654.321-01",
+        "telefone": "(11) 98888-5678",
+        "ativo": true,
+        "foto": "https:\/\/images.unsplash.com\/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+        "created_at": "2025-10-06 08:05:00",
+        "updated_at": "2025-10-06 08:05:00"
+    },
+    {
+        "id": 3,
+        "nome": "Pedro Henrique Lima",
+        "cpf": "456.789.123-01",
+        "telefone": "(11) 97777-9012",
+        "ativo": false,
+        "foto": "https:\/\/images.unsplash.com\/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+        "created_at": "2025-10-06 08:10:00",
+        "updated_at": "2025-10-06 08:15:00"
+    },
+    {
+        "id": 4,
+        "nome": "Ana Carolina Ferreira",
+        "cpf": "321.654.987-01",
+        "telefone": "(11) 96666-3456",
+        "ativo": true,
+        "foto": "https:\/\/images.unsplash.com\/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+        "created_at": "2025-10-06 08:20:00",
+        "updated_at": "2025-10-06 08:20:00"
+    },
+    {
+        "id": 5,
+        "nome": "Carlos Eduardo Rocha",
+        "cpf": "789.123.456-01",
+        "telefone": "(11) 95555-7890",
+        "ativo": true,
+        "foto": "",
+        "created_at": "2025-10-06 08:25:00",
+        "updated_at": "2025-10-06 08:25:00"
+    },
+    {
+        "id": 6,
+        "nome": "Julio Cesar Arruda Campos",
+        "cpf": "07328183110",
+        "telefone": "67992832500",
+        "ativo": true,
+        "foto": "",
+        "created_at": "2025-10-06 08:52:48",
+        "updated_at": "2025-10-06 08:52:48"
+    },
+    {
+        "id": 7,
+        "nome": "khuhuihiu",
+        "cpf": "11111111111",
+        "telefone": "11111111111",
+        "ativo": true,
+        "foto": "",
+        "created_at": "2025-10-06 08:53:19",
+        "updated_at": "2025-10-06 08:58:14"
+    }
+]

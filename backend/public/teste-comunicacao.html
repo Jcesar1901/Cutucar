@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Comunicação Frontend-Backend</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        pre { background: #e9ecef; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🔬 Teste de Comunicação Frontend-Backend</h1>
+    
+    <div class="test-section">
+        <h3>📋 Informações dos Servidores</h3>
+        <p><strong>Backend:</strong> http://localhost:8000</p>
+        <p><strong>Frontend:</strong> http://localhost:5173</p>
+        <p><strong>API de Clientes:</strong> http://localhost:8000/api/clientes.php</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Testes Disponíveis</h3>
+        <button onclick="testarConexaoBackend()">1. Testar Conexão Backend</button>
+        <button onclick="testarAPIClientes()">2. Testar API Clientes (GET)</button>
+        <button onclick="testarCriarCliente()">3. Testar Criar Cliente (POST)</button>
+        <button onclick="testarFrontendAjax()">4. Simular Requisição do Frontend</button>
+        <button onclick="limparResultados()">🗑️ Limpar Resultados</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-section ${type}`;
+            div.innerHTML = `<p><strong>[${new Date().toLocaleTimeString()}]</strong> ${message}</p>`;
+            results.appendChild(div);
+            results.scrollTop = results.scrollHeight;
+        }
+
+        function logJson(title, data) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = 'test-section';
+            div.innerHTML = `
+                <h4>${title}</h4>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            results.appendChild(div);
+            results.scrollTop = results.scrollHeight;
+        }
+
+        async function testarConexaoBackend() {
+            log('🔄 Testando conexão com o backend...');
+            
+            try {
+                const response = await fetch('http://localhost:8000/diagnostico.php');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('✅ Backend está respondendo!', 'success');
+                    logJson('📊 Resposta do Backend:', data);
+                } else {
+                    log(`❌ Backend retornou erro: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Erro ao conectar com backend: ${error.message}`, 'error');
+            }
+        }
+
+        async function testarAPIClientes() {
+            log('🔄 Testando API de clientes...');
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/clientes.php', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ API de clientes funcionando! Encontrados ${data.data ? data.data.length : data.length || 0} clientes`, 'success');
+                    logJson('📊 Dados dos Clientes:', data);
+                } else {
+                    log(`❌ API retornou erro: ${response.status}`, 'error');
+                    logJson('❌ Detalhes do erro:', data);
+                }
+            } catch (error) {
+                log(`❌ Erro ao acessar API: ${error.message}`, 'error');
+                console.error('Erro completo:', error);
+            }
+        }
+
+        async function testarCriarCliente() {
+            log('🔄 Testando criação de cliente...');
+            
+            const novoCliente = {
+                nome: 'Teste Frontend',
+                cpf: '123.456.789-99',
+                telefone: '(11) 99999-0000',
+                ativo: true,
+                foto: 'https://via.placeholder.com/150'
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/clientes.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(novoCliente)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('✅ Cliente criado com sucesso!', 'success');
+                    logJson('📊 Cliente criado:', data);
+                } else {
+                    log(`❌ Erro ao criar cliente: ${response.status}`, 'error');
+                    logJson('❌ Detalhes do erro:', data);
+                }
+            } catch (error) {
+                log(`❌ Erro ao criar cliente: ${error.message}`, 'error');
+            }
+        }
+
+        async function testarFrontendAjax() {
+            log('🔄 Simulando requisição do frontend React...');
+            
+            // Simular configuração do axios
+            const baseURL = 'http://localhost:8000/api';
+            const url = baseURL + '/clientes.php';
+            
+            log(`📍 URL sendo testada: ${url}`);
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:5173'
+                    }
+                });
+                
+                log(`📡 Status da resposta: ${response.status}`);
+                log(`📡 Headers da resposta: ${[...response.headers.entries()].map(([k,v]) => `${k}: ${v}`).join(', ')}`);
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const clientes = data.data || data || [];
+                    log(`✅ Simulação do frontend bem-sucedida! ${clientes.length} clientes encontrados`, 'success');
+                    logJson('📊 Dados como o React receberia:', {
+                        originalResponse: data,
+                        clientesArray: clientes,
+                        total: clientes.length
+                    });
+                } else {
+                    log(`❌ Simulação falhou: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Erro na simulação: ${error.message}`, 'error');
+                console.error('Erro detalhado:', error);
+            }
+        }
+
+        function limparResultados() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Executar teste inicial
+        window.onload = function() {
+            log('🚀 Página de testes carregada. Clique nos botões acima para executar os testes.');
+        };
+    </script>
+</body>
+</html>

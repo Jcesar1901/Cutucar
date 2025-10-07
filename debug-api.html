@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Conexão API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug de Conexão API</h1>
+    
+    <button onclick="testarConexaoLaravel()">1. Testar Laravel (Backend)</button>
+    <button onclick="testarRotaTest()">2. Testar Rota /api/test</button>
+    <button onclick="testarRotaClientes()">3. Testar Rota /api/clientes</button>
+    <button onclick="testarComCORS()">4. Testar com Headers CORS</button>
+    <button onclick="limparLogs()">🧹 Limpar Logs</button>
+    
+    <div id="logs"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const logsDiv = document.getElementById('logs');
+        
+        function adicionarLog(mensagem, tipo = 'log') {
+            const div = document.createElement('div');
+            div.className = `log ${tipo}`;
+            div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${mensagem}`;
+            logsDiv.appendChild(div);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+        
+        function limparLogs() {
+            logsDiv.innerHTML = '';
+        }
+        
+        async function testarConexaoLaravel() {
+            adicionarLog('🔍 Testando conexão básica com Laravel...');
+            try {
+                const response = await fetch(API_BASE);
+                adicionarLog(`✅ Laravel respondeu com status: ${response.status}`, 'success');
+                adicionarLog(`📄 Content-Type: ${response.headers.get('content-type')}`, 'success');
+            } catch (error) {
+                adicionarLog(`❌ Erro ao conectar com Laravel: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarRotaTest() {
+            adicionarLog('🔍 Testando rota /api/test...');
+            try {
+                const response = await fetch(`${API_BASE}/api/test`);
+                const data = await response.json();
+                adicionarLog(`✅ /api/test respondeu: ${JSON.stringify(data)}`, 'success');
+            } catch (error) {
+                adicionarLog(`❌ Erro em /api/test: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarRotaClientes() {
+            adicionarLog('🔍 Testando rota /api/clientes...');
+            try {
+                const response = await fetch(`${API_BASE}/api/clientes`);
+                adicionarLog(`📊 Status: ${response.status}`);
+                adicionarLog(`📋 Headers: ${JSON.stringify([...response.headers.entries()])}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    adicionarLog(`✅ Dados recebidos: ${JSON.stringify(data, null, 2)}`, 'success');
+                    adicionarLog(`📊 Total de clientes: ${Array.isArray(data) ? data.length : 'Não é array'}`, 'success');
+                } else {
+                    const errorText = await response.text();
+                    adicionarLog(`❌ Erro ${response.status}: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                adicionarLog(`❌ Erro na requisição: ${error.message}`, 'error');
+                adicionarLog(`🔍 Tipo do erro: ${error.name}`, 'error');
+            }
+        }
+        
+        async function testarComCORS() {
+            adicionarLog('🔍 Testando com headers CORS...');
+            try {
+                const response = await fetch(`${API_BASE}/api/clientes`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:5178'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    adicionarLog(`✅ CORS OK - Dados: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    adicionarLog(`❌ CORS falhou - Status: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                adicionarLog(`❌ Erro CORS: ${error.message}`, 'error');
+            }
+        }
+        
+        // Executar teste inicial
+        setTimeout(() => {
+            adicionarLog('🚀 Ferramenta de Debug carregada! Clique nos botões para testar.');
+        }, 100);
+    </script>
+</body>
+</html>
